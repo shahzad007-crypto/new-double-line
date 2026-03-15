@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Comparison Mastery Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; 
+            color: #f8fafc;
+            scroll-behavior: smooth;
+        }
+
+        .instructional-text {
+            font-size: 20px; 
+            font-weight: 800;
+            line-height: 1.4;
+            color: #fbbf24; 
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+        }
+
+        .challenge-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 15rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1280px) {
+            .challenge-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .window-box {
+            background-color: #0f172a; 
+            border: 2px solid #1e293b;
+            border-radius: 3rem;
+            padding: 3.5rem;
+            box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.7);
+            min-height: 850px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s ease;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 2rem;
+            background-color: #1e293b;
+            border: 5px solid #334155;
+            border-radius: 1.75rem;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #ffffff;
+        }
+
+        .input-box.wrong {
+            border-color: #ef4444 !important;
+            background-color: #450a0a !important;
+            color: #fca5a5 !important;
+        }
+
+        .input-box.correct {
+            border-color: #10b981 !important;
+            background-color: #064e3b !important;
+            color: #d1fae5 !important;
+        }
+
+        .input-box:read-only {
+            cursor: not-allowed;
+            opacity: 0.95;
+        }
+
+        .functions-window {
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .functions-window.unlocked {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            max-height: 5000px;
+        }
+
+        .option-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 3px solid #1e293b;
+            background-color: #1e293b;
+            color: #94a3b8;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .option-card:hover {
+            border-color: #fbbf24;
+            background-color: #334155;
+        }
+
+        .option-card.selected {
+            border-color: #fbbf24;
+            background-color: #451a03;
+            color: #fbbf24;
+        }
+
+        .option-card.result-correct { background-color: #064e3b !important; border-color: #10b981 !important; color: #fff !important; }
+        .option-card.result-wrong { background-color: #7f1d1d !important; border-color: #ef4444 !important; color: #fff !important; }
+        .option-card.result-missed { border: 3px dashed #10b981 !important; background-color: #022c22 !important; }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            font-weight: 900;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px -5px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-amber {
+            background-color: #fbbf24;
+            color: #000;
+            font-weight: 900;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 1rem;
+        }
+
+        .btn-screenshot {
+            background-color: #10b981;
+            color: white;
+            font-weight: 900;
+            padding: 2.5rem 5rem;
+            border-radius: 2.5rem;
+            font-size: 1.8rem;
+            box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .axis-text { font-size: 12px; font-weight: 900; fill: #64748b; }
+        .grid-line { stroke: #1e293b; stroke-width: 1; }
+        .saved-badge { display: inline-flex; padding: 0.5rem 1.25rem; background-color: #fbbf24; color: #000; border-radius: 9999px; font-size: 0.85rem; font-weight: 900; margin-bottom: 1rem; }
+        .legend-box { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 12px; border-radius: 16px; }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="py-20 px-8 md:px-20">
+
+    <div class="max-w-[1800px] mx-auto">
+        <!-- Resource Attribution Header -->
+        <div class="flex justify-center mb-16">
+            <div class="bg-indigo-950/70 border-2 border-indigo-500/40 px-12 py-6 rounded-[2.5rem] flex items-center gap-8 shadow-3xl backdrop-blur-xl">
+                <div class="w-5 h-5 rounded-full bg-amber-400 animate-pulse"></div>
+                <span class="text-indigo-100 font-black text-2xl tracking-[0.2em] uppercase italic">
+                    Resource: Muhammad shahzad_utas_Ge3 _2025-2026 sem-2
+                </span>
+            </div>
+        </div>
+
+        <header class="text-center mb-32">
+            <h1 class="text-9xl font-black text-white mb-8 italic tracking-tighter uppercase leading-none">
+                Trend <span class="text-amber-400">Mastery</span> 2.0
+            </h1>
+            <p class="text-slate-400 text-3xl max-w-5xl mx-auto font-bold opacity-80 uppercase tracking-widest">Advanced Comparison Analysis Lab</p>
+        </header>
+
+        <div id="master-container" class="space-y-60">
+            <!-- Content Injected via Script -->
+        </div>
+
+        <!-- Screenshot Finalization Section -->
+        <div class="mt-60 flex flex-col items-center gap-10 border-t border-slate-800 pt-32 pb-96 text-center">
+            <div class="max-w-3xl">
+                <p class="text-amber-400 font-black text-3xl uppercase tracking-widest mb-6">Course Finalization</p>
+                <p class="text-slate-400 text-xl font-bold mb-10">Lock all answers and open all files for the final screenshot.</p>
+            </div>
+            <button onclick="finalizeForScreenshot()" class="btn-screenshot uppercase tracking-widest">
+                Finalize & Open All for Screenshot
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const trendChallenges = [
+            {
+                id: "sim_1",
+                subject: "Market Share Analysis",
+                type: "SIMILARITY",
+                start1: 10, end1: 90, start2: 5, end2: 85, unit: "%",
+                xAxis: "2015-2025", yAxis: "Share",
+                legend: [{name: "Product A", color: "#60a5fa"}, {name: "Product B", color: "#fbbf24"}],
+                points1: "M 0 170 L 300 30", 
+                points2: "M 0 180 L 300 40", 
+                validate: /(both|similarly|constant|rise|increased)/i,
+                options: [
+                    { text: "Both products experienced a constant rise in market share.", correct: true },
+                    { text: "Product A increased constantly, and Product B followed a very similar trend.", correct: true },
+                    { text: "Market share was rise parallel.", correct: false },
+                    { text: "A steady growth pattern was observed in both variables throughout the decade.", correct: true }
+                ]
+            },
+            {
+                id: "sim_2",
+                subject: "Industrial Emissions",
+                type: "SIMILARITY",
+                start1: 100, end1: 10, start2: 90, end2: 5, unit: "ppm",
+                xAxis: "Years 1-10", yAxis: "Output",
+                legend: [{name: "Factory X", color: "#60a5fa"}, {name: "Factory Y", color: "#fbbf24"}],
+                points1: "M 0 20 L 300 170", 
+                points2: "M 0 40 L 300 185", 
+                validate: /(both|similarly|constant|fall|declined|fell)/i,
+                options: [
+                    { text: "The emissions of both factories fell constantly over the period.", correct: true },
+                    { text: "There was a constant fall in Factory X, and similarly, Factory Y saw a steady decline.", correct: true },
+                    { text: "Output was drop constant.", correct: false },
+                    { text: "Both sources showed a parallel downward trend, ending at record lows.", correct: true }
+                ]
+            },
+            {
+                id: "con_1",
+                subject: "City Transport Usage",
+                type: "CONTRAST",
+                start1: 10, end1: 95, start2: 40, end2: 60, unit: "k",
+                xAxis: "2020-2024", yAxis: "Users",
+                legend: [{name: "Metro", color: "#60a5fa"}, {name: "Bus", color: "#fbbf24"}],
+                points1: "M 0 175 L 150 160 L 220 90 L 300 15", 
+                points2: "M 0 120 L 150 110 L 300 95", 
+                validate: /(whereas|while|sharply|slowly|contrast)/i,
+                options: [
+                    { text: "Metro users rose sharply to 95k, whereas bus usage increased slowly to 60k.", correct: true },
+                    { text: "There was a dramatic rise in metro travel contrasted with a gradual increase in bus trips.", correct: true },
+                    { text: "Metro was rise sharply than bus.", correct: false },
+                    { text: "The growth in Metro ridership was significantly more rapid than that of buses.", correct: true }
+                ]
+            },
+            {
+                id: "con_2",
+                subject: "Investment Asset Value",
+                type: "CONTRAST",
+                start1: 50, end1: 52, start2: 40, end2: 40, unit: "pts",
+                xAxis: "Trading Cycle", yAxis: "Value",
+                legend: [{name: "Tech Stock", color: "#60a5fa"}, {name: "Gold", color: "#fbbf24"}],
+                points1: "M 0 100 L 50 140 L 100 60 L 150 150 L 200 40 L 300 95", 
+                points2: "M 0 120 L 300 120", 
+                validate: /(fluctuated|stable|wildly|unchanged|while)/i,
+                options: [
+                    { text: "The tech index fluctuated wildly, while gold prices remained stable.", correct: true },
+                    { text: "There were significant fluctuations in tech value whereas gold stayed unchanged.", correct: true },
+                    { text: "Gold was no change whereas tech was fluctuation.", correct: false },
+                    { text: "While the tech market saw intense volatility, gold maintained a constant value.", correct: true }
+                ]
+            },
+            {
+                id: "con_3",
+                subject: "Daily Resource Consumption",
+                type: "CONTRAST",
+                start1: 20, peak1: 150, end1: 40, start2: 100, dip2: 10, end2: 110, unit: "L",
+                xAxis: "Day Cycle", yAxis: "Volume",
+                legend: [{name: "Industry", color: "#60a5fa"}, {name: "Home", color: "#fbbf24"}],
+                points1: "M 0 150 L 150 20 L 300 130", 
+                points2: "M 0 40 L 150 175 L 300 35", 
+                validate: /(peak|dip|reached|hit|low|high)/i,
+                options: [
+                    { text: "Industrial usage reached a peak of 150L, while home usage hit a dip of 10L.", correct: true },
+                    { text: "The peak in industry coincided with a low point in domestic water consumption.", correct: true },
+                    { text: "Industry reached a peak whereas home was dip.", correct: false },
+                    { text: "Industry saw a sharp rise to a high, while home consumption plummeted to a temporary low.", correct: true }
+                ]
+            },
+            {
+                id: "con_4",
+                subject: "Currency Strength Performance",
+                type: "CONTRAST",
+                start1: 100, end1: 5, start2: 80, end2: 65, unit: "pts",
+                xAxis: "Economic Period", yAxis: "Strength",
+                legend: [{name: "Currency A", color: "#60a5fa"}, {name: "Currency B", color: "#fbbf24"}],
+                points1: "M 0 20 L 100 40 L 200 140 L 300 185", 
+                points2: "M 0 60 L 150 75 L 300 95", 
+                validate: /(sharply|slowly|plummeted|gradually|whereas)/i,
+                options: [
+                    { text: "Currency A plummeted sharply, whereas Currency B saw only a slow fall.", correct: true },
+                    { text: "There was a dramatic fall in the first index contrasted by a slight decline in the second.", correct: true },
+                    { text: "A was drop sharp whereas B was slow drop.", correct: false },
+                    { text: "The value of Currency A decreased significantly more rapidly than that of Currency B.", correct: true }
+                ]
+            },
+            {
+                id: "con_5",
+                subject: "Agricultural Production Yield",
+                type: "CONTRAST",
+                start1: 10, end1: 90, start2: 15, end2: 15, unit: "tons",
+                xAxis: "Harvest", yAxis: "Yield",
+                legend: [{name: "Crop X", color: "#60a5fa"}, {name: "Crop Y", color: "#fbbf24"}],
+                points1: "M 0 170 L 300 30", 
+                points2: "M 0 150 L 300 150", 
+                validate: /(constantly|stable|increased|remained|while)/i,
+                options: [
+                    { text: "Crop X yield increased constantly from 10 to 90 tons, while Crop Y remained stable.", correct: true },
+                    { text: "There was a constant rise in production for X whereas Y stayed unchanged.", correct: true },
+                    { text: "Crop Y was no change whereas Crop X was rise constant.", correct: false },
+                    { text: "Crop X output grew at a steady constant rate, contrasting with the fixed yield of Crop Y.", correct: true }
+                ]
+            },
+            {
+                id: "con_6",
+                subject: "Academic Enrollment Trends",
+                type: "CONTRAST",
+                start1: 40, end1: 55, start2: 90, end2: 10, unit: "ppl",
+                xAxis: "Spring Term", yAxis: "Students",
+                legend: [{name: "Subject A", color: "#60a5fa"}, {name: "Subject B", color: "#fbbf24"}],
+                points1: "M 0 120 L 150 110 L 300 95", 
+                points2: "M 0 30 L 100 50 L 200 140 L 300 180", 
+                validate: /(gradually|sharply|increased|plummeted|while)/i,
+                options: [
+                    { text: "Subject A enrollment grew gradually to 55, while Subject B numbers plummeted sharply to 10.", correct: true },
+                    { text: "There was a slow rise in Subject A contrasted with a dramatic decline in Subject B students.", correct: true },
+                    { text: "B was drop sharp whereas A was slow rise.", correct: false },
+                    { text: "Whereas Subject A saw slight growth, Subject B enrollment fell significantly over the term.", correct: true }
+                ]
+            },
+            {
+                id: "con_7",
+                subject: "Energy Resource Pricing",
+                type: "CONTRAST",
+                start1: 50, end1: 52, start2: 90, end2: 10, unit: "c",
+                xAxis: "Annual", yAxis: "Price",
+                legend: [{name: "Resource 1", color: "#60a5fa"}, {name: "Resource 2", color: "#fbbf24"}],
+                points1: "M 0 100 L 50 140 L 100 60 L 150 150 L 200 40 L 300 95", 
+                points2: "M 0 30 L 300 170", 
+                validate: /(fluctuated|constantly|declined|varied|while)/i,
+                options: [
+                    { text: "Resource 1 prices fluctuated wildly, while Resource 2 costs fell constantly.", correct: true },
+                    { text: "Significant variations were seen in Resource 1, contrasted with a steady decline in Resource 2.", correct: true },
+                    { text: "Resource 2 was fall constant while Resource 1 was fluctuation.", correct: false },
+                    { text: "A period of volatility in the first resource was recorded while the second decreased at a constant rate.", correct: true }
+                ]
+            },
+            {
+                id: "con_8",
+                subject: "Weekly Activity Minutes",
+                type: "CONTRAST",
+                start1: 20, peak1: 150, end1: 40, start2: 60, end2: 60, unit: "min",
+                xAxis: "Weekly", yAxis: "Activity",
+                legend: [{name: "Activity A", color: "#60a5fa"}, {name: "Activity B", color: "#fbbf24"}],
+                points1: "M 0 150 L 150 20 L 300 130", 
+                points2: "M 0 80 L 300 80", 
+                validate: /(peak|stable|reached|unchanged|while)/i,
+                options: [
+                    { text: "Activity A reached a peak mid-week, while Activity B remained stable.", correct: true },
+                    { text: "There was a peak in A, whereas B was constant.", correct: true },
+                    { text: "Activity B was no change whereas A was peak.", correct: false },
+                    { text: "While Activity A hit a high point of 150 mins, Activity B was unchanged.", correct: true }
+                ]
+            },
+            {
+                id: "con_9",
+                subject: "Company Valuation Performance",
+                type: "CONTRAST",
+                start1: 100, dip1: 10, end1: 110, start2: 10, end2: 95, unit: "$",
+                xAxis: "Trading", yAxis: "Value",
+                legend: [{name: "Firm X", color: "#60a5fa"}, {name: "Firm Y", color: "#fbbf24"}],
+                points1: "M 0 40 L 150 175 L 300 35", 
+                points2: "M 0 175 L 150 160 L 220 100 L 300 20", 
+                validate: /(dip|sharply|low|soared|contrasted)/i,
+                options: [
+                    { text: "Firm X experienced a sharp dip, whereas the value of Firm Y soared dramatically.", correct: true },
+                    { text: "A temporary low in Firm X was contrasted by a significant rise in Firm Y.", correct: true },
+                    { text: "Firm Y was rise sharp whereas Firm X was dip.", correct: false },
+                    { text: "Firm Y increased sharply to $95, while Firm X hit a bottom of $10.", correct: true }
+                ]
+            }
+        ];
+
+        let selectedPatterns = {};
+
+        function unlockPatterns(id) {
+            const input = document.getElementById(`input-${id}`);
+            const funcWindow = document.getElementById(`func-${id}`);
+            const savedResArea = document.getElementById(`saved-res-${id}`);
+            const challenge = trendChallenges.find(c => c.id === id);
+            const val = input.value.trim();
+            
+            const hasKeywords = challenge.validate.test(val);
+            const isCorrect = hasKeywords && val.length > 15; 
+            
+            input.classList.remove('correct', 'wrong');
+            input.classList.add(isCorrect ? 'correct' : 'wrong');
+            input.readOnly = true;
+            savedResArea.textContent = val || "[No entry]";
+            funcWindow.classList.add('unlocked');
+        }
+
+        function toggleOption(id, index) {
+            if (!selectedPatterns[id]) selectedPatterns[id] = new Set();
+            const card = document.getElementById(`opt-${id}-${index}`);
+            if (selectedPatterns[id].has(index)) {
+                selectedPatterns[id].delete(index);
+                card.classList.remove('selected');
+            } else {
+                selectedPatterns[id].add(index);
+                card.classList.add('selected');
+            }
+        }
+
+        function verifySelections(id) {
+            const challenge = trendChallenges.find(c => c.id === id);
+            const selections = selectedPatterns[id] || new Set();
+            const resMsg = document.getElementById(`res-${id}`);
+            
+            let missedCount = 0;
+            let wrongCount = 0;
+
+            challenge.options.forEach((opt, idx) => {
+                const card = document.getElementById(`opt-${id}-${idx}`);
+                card.classList.remove('selected');
+                
+                if (opt.correct) {
+                    if (selections.has(idx)) {
+                        card.classList.add('result-correct');
+                    } else {
+                        card.classList.add('result-missed');
+                        missedCount++;
+                    }
+                } else {
+                    if (selections.has(idx)) {
+                        card.classList.add('result-wrong');
+                        wrongCount++;
+                    }
+                }
+            });
+
+            if (missedCount === 0 && wrongCount === 0) {
+                resMsg.innerHTML = `<span class="text-emerald-400 font-black text-xl tracking-tighter uppercase">ALL CORRECT</span>`;
+            } else {
+                resMsg.innerHTML = `<span class="text-rose-400 font-black text-xl tracking-tighter uppercase">NOT ABLE TO IDENTIFY ONE CORRECT RESPONSE</span>`;
+            }
+        }
+
+        function finalizeForScreenshot() {
+            trendChallenges.forEach(item => {
+                unlockPatterns(item.id);
+                verifySelections(item.id);
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function render() {
+            const container = document.getElementById('master-container');
+            container.innerHTML = trendChallenges.map(item => `
+                <div class="challenge-container">
+                    <div class="window-box">
+                        <div class="mb-14">
+                            <div class="saved-badge border border-indigo-400/20">${item.type} ANALYSIS</div>
+                            <h2 class="text-5xl font-black text-white italic tracking-tighter mb-4 uppercase">${item.subject}</h2>
+                            <p class="instructional-text">STAGE 1: DESCRIBE THE VISUAL TREND</p>
+                        </div>
+                        
+                        <div class="bg-slate-950 rounded-[3.5rem] p-16 mb-12 border border-slate-800 shadow-inner relative overflow-hidden">
+                            <div class="absolute top-10 right-10 legend-box flex flex-col gap-4 z-10 shadow-3xl backdrop-blur-md">
+                                ${item.legend.map(l => `
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-8 h-2 rounded-full" style="background-color: ${l.color}"></div>
+                                        <span class="text-[12px] font-black uppercase text-slate-300 tracking-widest">${l.name}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <svg width="100%" height="320" viewBox="-70 -50 440 300" class="overflow-visible">
+                                <line class="grid-line" x1="0" y1="0" x2="300" y2="0" />
+                                <line class="grid-line" x1="0" y1="45" x2="300" y2="45" />
+                                <line class="grid-line" x1="0" y1="90" x2="300" y2="90" />
+                                <line class="grid-line" x1="0" y1="135" x2="300" y2="135" />
+                                
+                                <line x1="0" y1="180" x2="340" y2="180" stroke="#475569" stroke-width="5" />
+                                <line x1="0" y1="-40" x2="0" y2="180" stroke="#475569" stroke-width="5" />
+                                
+                                <text x="150" y="245" class="axis-text" text-anchor="middle">${item.xAxis}</text>
+                                <text x="-65" y="80" class="axis-text" transform="rotate(-90, -65, 80)" text-anchor="middle">${item.yAxis}</text>
+
+                                <path d="${item.points1}" fill="none" stroke="#60a5fa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="${item.points2}" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                                
+                                <circle cx="0" cy="${item.points1.split(' ')[2]}" r="9" fill="#fff" />
+                                <text x="-15" y="${item.points1.split(' ')[2]}" font-size="14" font-weight="900" fill="#60a5fa" text-anchor="end">${item.start1 || item.start}${item.unit || ''}</text>
+                                
+                                <circle cx="300" cy="${item.points1.split(' ').pop()}" r="9" fill="#fff" />
+                                <text x="315" y="${item.points1.split(' ').pop()}" font-size="14" font-weight="900" fill="#60a5fa">${item.end1 || item.end}${item.unit || ''}</text>
+
+                                <circle cx="0" cy="${item.points2.split(' ')[2]}" r="9" fill="#fff" />
+                                <text x="-15" y="${item.points2.split(' ')[2]}" font-size="14" font-weight="900" fill="#fbbf24" text-anchor="end">${item.start2}${item.unit || ''}</text>
+                                
+                                <circle cx="300" cy="${item.points2.split(' ').pop()}" r="9" fill="#fff" />
+                                <text x="315" y="${item.points2.split(' ').pop()}" font-size="14" font-weight="900" fill="#fbbf24">${item.end2}${item.unit || ''}</text>
+                            </svg>
+                        </div>
+
+                        <div class="mt-auto">
+                            <label class="block text-sm font-black text-slate-500 uppercase tracking-widest mb-4">SUBMIT YOUR ANALYSIS</label>
+                            <input id="input-${item.id}" type="text" placeholder="DESCRIBE THE TREND..." class="input-box">
+                            <button onclick="unlockPatterns('${item.id}')" class="mt-10 w-full btn-primary">
+                                LOCK & SHOW GRAMMAR LAB
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT WINDOW -->
+                    <div id="func-${item.id}" class="window-box functions-window">
+                        <div class="mb-14">
+                            <h3 class="text-5xl font-black text-white italic tracking-tighter mb-4 uppercase">Grammar Lab</h3>
+                            <p class="instructional-text">STAGE 2: IDENTIFY STRUCTURAL FUNCTIONS</p>
+                        </div>
+
+                        <div class="mb-12 p-10 bg-slate-950 border border-slate-800 rounded-[3rem]">
+                            <div class="saved-badge">LOCKED DESCRIPTION</div>
+                            <p id="saved-res-${item.id}" class="text-2xl font-bold text-white italic leading-relaxed"></p>
+                        </div>
+
+                        <div class="space-y-6 flex-grow overflow-y-auto pr-8 max-h-[400px] mb-14 custom-scrollbar">
+                            ${item.options.map((opt, idx) => `
+                                <div id="opt-${item.id}-${idx}" onclick="toggleOption('${item.id}', ${idx})" 
+                                     class="option-card">
+                                    ${opt.text}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-auto pt-10 border-t border-slate-800 text-center">
+                            <div id="res-${item.id}" class="mb-10 h-14"></div>
+                            <button onclick="verifySelections('${item.id}')" class="w-full btn-amber uppercase tracking-widest">
+                                VERIFY
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
